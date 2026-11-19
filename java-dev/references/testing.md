@@ -1,384 +1,89 @@
-# 单元测试规范
+# 单元测试
 
-## 测试基本原则
+> 来源：《Java 开发手册》嵩山版 v1.7.0；页码为手册印刷页。
 
-### AIR 原则
+## 单元测试（第 35–36 页）
+
+**1.** 【强制】好的单元测试必须遵守AIR 原则。
+
+**说明：**单元测试在线上运行时，感觉像空气（AIR）一样感觉不到，但在测试质量的保障上，却是非常关键的。好的单元测试宏观上来说，具有自动化、独立性、可重复执行的特点。
+
 - A：Automatic（自动化）
+
 - I：Independent（独立性）
+
 - R：Repeatable（可重复）
 
-### 单元测试规范
-- 好的单元测试宏观上来说，具有自动化、独立性、可重复执行的特点
-- 单元测试应该是全自动执行的，并且非交互式的
-- 测试用例之间决不能互相调用，也不能依赖执行的先后次序
-- 单元测试是可以重复执行的，不能受到外界环境的影响
-- 对于单元测试，保证测试粒度足够小，有助于精确定位问题
-- 核心业务、核心应用、核心模块的增量代码确保单元测试通过
-- 单元测试代码必须写在如下工程目录：src/test/java，不允许写在业务代码目录下
-
-## 测试命名规范
-
-### 测试类命名
-- 测试类命名：被测试类名 + Test
-- 测试方法命名：test + 被测试方法名
-
-### 示例
-```java
-// 被测试类
-public class UserService {
-    public User getUserById(Long id) {
-        // ...
-    }
-}
-
-// 测试类
-public class UserServiceTest {
-    @Test
-    public void testGetUserById() {
-        // ...
-    }
-}
-```
-
-## 测试覆盖率
-
-### 覆盖率要求
-- 单元测试的基本目标：语句覆盖率达到 70%；核心模块的语句覆盖率和分支覆盖率都要达到 100%
-- 在工程规约的应用分层中提到的 DAO 层，Manager 层，可重用度高的 Service，都应该进行单元测试
-- 单元测试作为一种质量保障手段，在项目提测前完成单元测试，不建议项目发布后补充单元测试用例
-
-### 覆盖率统计
-- 使用 JaCoCo 或 Cobertura 等工具统计测试覆盖率
-- 在持续集成中集成覆盖率检查
-
-## 测试框架
-
-### JUnit 5
-```java
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.DisplayName;
-import static org.junit.jupiter.api.Assertions.*;
-
-@DisplayName("用户服务测试")
-public class UserServiceTest {
-
-    private UserService userService;
-
-    @BeforeEach
-    public void setUp() {
-        userService = new UserService();
-    }
-
-    @AfterEach
-    public void tearDown() {
-        userService = null;
-    }
-
-    @Test
-    @DisplayName("根据ID获取用户")
-    public void testGetUserById() {
-        Long userId = 1L;
-        User user = userService.getUserById(userId);
-        assertNotNull(user);
-        assertEquals(userId, user.getId());
-    }
-}
-```
-
-### Mockito
-```java
-import org.mockito.Mock;
-import org.mockito.InjectMocks;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.junit.jupiter.api.extension.ExtendWith;
-import static org.mockito.Mockito.*;
-
-@ExtendWith(MockitoExtension.class)
-public class UserServiceTest {
-
-    @Mock
-    private UserDao userDao;
-
-    @InjectMocks
-    private UserService userService;
-
-    @Test
-    public void testGetUserById() {
-        Long userId = 1L;
-        User mockUser = new User();
-        mockUser.setId(userId);
-        mockUser.setUserName("test");
-
-        when(userDao.selectById(userId)).thenReturn(mockUser);
-
-        User user = userService.getUserById(userId);
-
-        assertNotNull(user);
-        assertEquals(userId, user.getId());
-        verify(userDao, times(1)).selectById(userId);
-    }
-}
-```
-
-## 测试数据准备
-
-### 测试数据隔离
-- 为了保证单元测试稳定可靠且便于维护，单元测试用例之间决不能互相调用，也不能依赖执行的先后次序
-- 单元测试是可以重复执行的，不能受到外界环境的影响
-- 对于数据库场景的单元测试，使用程序插入或者导入数据的方式来准备数据
-- 准备数据的 SQL 文件放在 test/resources 目录下
-
-### H2 内存数据库
-```java
-@SpringBootTest
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY)
-public class UserDaoTest {
-
-    @Autowired
-    private UserDao userDao;
-
-    @Test
-    public void testInsert() {
-        User user = new User();
-        user.setUserName("test");
-        user.setMobile("13800138000");
-
-        int result = userDao.insert(user);
-
-        assertEquals(1, result);
-        assertNotNull(user.getId());
-    }
-}
-```
-
-## 断言使用
-
-### 常用断言
-```java
-// 相等断言
-assertEquals(expected, actual);
-assertEquals(expected, actual, "错误消息");
-
-// 不相等断言
-assertNotEquals(unexpected, actual);
-
-// 真假断言
-assertTrue(condition);
-assertFalse(condition);
-
-// 空值断言
-assertNull(object);
-assertNotNull(object);
-
-// 异常断言
-assertThrows(IllegalArgumentException.class, () -> {
-    userService.getUserById(null);
-});
-
-// 超时断言
-assertTimeout(Duration.ofSeconds(1), () -> {
-    userService.getUserById(1L);
-});
-
-// 组合断言
-assertAll("user",
-    () -> assertEquals("test", user.getUserName()),
-    () -> assertEquals("13800138000", user.getMobile())
-);
-```
-
-### AssertJ 流式断言
-```java
-import static org.assertj.core.api.Assertions.*;
-
-@Test
-public void testGetUserById() {
-    User user = userService.getUserById(1L);
-
-    assertThat(user)
-        .isNotNull()
-        .extracting(User::getId, User::getUserName)
-        .containsExactly(1L, "test");
-}
-```
-
-## 测试最佳实践
-
-### BCDE 原则
-- B：Border，边界值测试，包括循环边界、特殊取值、特殊时间点、数据顺序等
-- C：Correct，正确的输入，并得到预期的结果
-- D：Design，与设计文档相结合，来编写单元测试
-- E：Error，强制错误信息输入（如：非法数据、异常流程、业务允许外等），并得到预期的结果
-
-### 边界值测试
-```java
-@Test
-public void testGetUsersByPage() {
-    // 测试第一页
-    List<User> page1 = userService.getUsersByPage(1, 10);
-    assertThat(page1).hasSize(10);
-
-    // 测试最后一页
-    List<User> lastPage = userService.getUsersByPage(10, 10);
-    assertThat(lastPage).hasSizeLessThanOrEqualTo(10);
-
-    // 测试空页
-    List<User> emptyPage = userService.getUsersByPage(100, 10);
-    assertThat(emptyPage).isEmpty();
-
-    // 测试非法参数
-    assertThrows(IllegalArgumentException.class, () -> {
-        userService.getUsersByPage(0, 10);
-    });
-
-    assertThrows(IllegalArgumentException.class, () -> {
-        userService.getUsersByPage(1, 0);
-    });
-}
-```
-
-### 异常测试
-```java
-@Test
-public void testGetUserByIdWithNull() {
-    assertThrows(IllegalArgumentException.class, () -> {
-        userService.getUserById(null);
-    });
-}
-
-@Test
-public void testGetUserByIdNotFound() {
-    Long userId = 999L;
-    when(userDao.selectById(userId)).thenReturn(null);
-
-    assertThrows(NotFoundException.class, () -> {
-        userService.getUserById(userId);
-    });
-}
-```
-
-### 参数化测试
-```java
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
-import org.junit.jupiter.params.provider.CsvSource;
-
-@ParameterizedTest
-@ValueSource(strings = {"13800138000", "13900139000", "13700137000"})
-public void testValidateMobile(String mobile) {
-    assertTrue(ValidationUtils.isValidMobile(mobile));
-}
-
-@ParameterizedTest
-@CsvSource({
-    "1, test1",
-    "2, test2",
-    "3, test3"
-})
-public void testGetUserById(Long id, String expectedName) {
-    User user = userService.getUserById(id);
-    assertEquals(expectedName, user.getUserName());
-}
-```
-
-## Spring Boot 测试
-
-### Controller 测试
-```java
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.test.web.servlet.MockMvc;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
-@WebMvcTest(UserController.class)
-public class UserControllerTest {
-
-    @Autowired
-    private MockMvc mockMvc;
-
-    @MockBean
-    private UserService userService;
-
-    @Test
-    public void testGetUser() throws Exception {
-        Long userId = 1L;
-        User mockUser = new User();
-        mockUser.setId(userId);
-        mockUser.setUserName("test");
-
-        when(userService.getUserById(userId)).thenReturn(mockUser);
-
-        mockMvc.perform(get("/users/{id}", userId))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.id").value(userId))
-            .andExpect(jsonPath("$.userName").value("test"));
-    }
-}
-```
-
-### Service 测试
-```java
-@SpringBootTest
-public class UserServiceTest {
-
-    @Autowired
-    private UserService userService;
-
-    @MockBean
-    private UserDao userDao;
-
-    @Test
-    public void testSaveUser() {
-        User user = new User();
-        user.setUserName("test");
-        user.setMobile("13800138000");
-
-        when(userDao.insert(any(User.class))).thenReturn(1);
-
-        userService.saveUser(user);
-
-        verify(userDao, times(1)).insert(any(User.class));
-    }
-}
-```
-
-### Repository 测试
-```java
-@DataJpaTest
-public class UserRepositoryTest {
-
-    @Autowired
-    private UserRepository userRepository;
-
-    @Test
-    public void testFindByUserName() {
-        User user = new User();
-        user.setUserName("test");
-        user.setMobile("13800138000");
-        userRepository.save(user);
-
-        User found = userRepository.findByUserName("test");
-
-        assertNotNull(found);
-        assertEquals("test", found.getUserName());
-    }
-}
-```
-
-## 测试注意事项
-
-### 避免的做法
-- 不要编写没有断言的测试用例
-- 不要在测试用例中使用 System.out.println() 来验证结果
-- 不要在测试用例中使用 Thread.sleep() 来等待异步操作
-- 不要在测试用例中依赖外部环境（如网络、文件系统等）
-- 不要在测试用例中使用随机数，除非是测试随机数生成器本身
-
-### 推荐的做法
-- 使用 @BeforeEach 和 @AfterEach 来准备和清理测试数据
-- 使用 Mock 对象来隔离外部依赖
-- 使用参数化测试来测试多组输入
-- 使用 @DisplayName 来提供清晰的测试描述
-- 使用 AssertJ 等流式断言库来提高测试可读性
+**2.** 【强制】单元测试应该是全自动执行的，并且非交互式的。测试用例通常是被定期执行的，执行过程必须完全自动化才有意义。输出结果需要人工检查的测试不是一个好的单元测试。单元测试中不准使用System.out 来进行人肉验证，必须使用assert 来验证。
+
+**3.** 【强制】保持单元测试的独立性。为了保证单元测试稳定可靠且便于维护，单元测试用例之间决不能互相调用，也不能依赖执行的先后次序。
+
+**反例：**method2 需要依赖method1 的执行，将执行结果作为method2 的输入。
+
+**4.** 【强制】单元测试是可以重复执行的，不能受到外界环境的影响。
+
+**说明：**单元测试通常会被放到持续集成中，每次有代码check in 时单元测试都会被执行。如果单测对外部环境（网络、服务、中间件等）有依赖，容易导致持续集成机制的不可用。
+
+**正例：**为了不受外界环境影响，要求设计代码时就把SUT 的依赖改成注入，在测试时用spring 这样的DI 框架注入一个本地（内存）实现或者Mock 实现。
+
+**5.** 【强制】对于单元测试，要保证测试粒度足够小，有助于精确定位问题。单测粒度至多是类级别，一般是方法级别。
+
+**说明：**只有测试粒度小才能在出错时尽快定位到出错位置。单测不负责检查跨类或者跨系统的交互逻辑， 那是集成测试的领域。
+
+**6.** 【强制】核心业务、核心应用、核心模块的增量代码确保单元测试通过。
+
+**说明：**新增代码及时补充单元测试，如果新增代码影响了原有单元测试，请及时修正。
+
+**7.** 【强制】单元测试代码必须写在如下工程目录：src/test/java，不允许写在业务代码目录下。
+
+**说明：**源码编译时会跳过此目录，而单元测试框架默认是扫描此目录。
+
+**8.** 【推荐】单元测试的基本目标：语句覆盖率达到70%；核心模块的语句覆盖率和分支覆盖率都要达到100%
+
+**说明：**在工程规约的应用分层中提到的DAO 层，Manager 层，可重用度高的Service，都应该进行单元测试。
+
+**9.** 【推荐】编写单元测试代码遵守BCDE 原则，以保证被测试模块的交付质量。
+
+- B：Border，边界值测试，包括循环边界、特殊取值、特殊时间点、数据顺序等。
+
+- C：Correct，正确的输入，并得到预期的结果。
+
+- D：Design，与设计文档相结合，来编写单元测试。
+
+- E：Error，强制错误信息输入（如：非法数据、异常流程、业务允许外等），并得到预期的结果。
+
+**10.** 【推荐】对于数据库相关的查询，更新，删除等操作，不能假设数据库里的数据是存在的，或者直接操作数据库把数据插入进去，请使用程序插入或者导入数据的方式来准备数据。
+
+**反例：**删除某一行数据的单元测试，在数据库中，先直接手动增加一行作为删除目标，但是这一行新增数据并不符合业务插入规则，导致测试结果异常。
+
+**11.** 【推荐】和数据库相关的单元测试，可以设定自动回滚机制，不给数据库造成脏数据。或者对单元测试产生的数据有明确的前后缀标识。
+
+**正例：**在阿里巴巴企业智能事业部的内部单元测试中，使用ENTERPRISE_INTELLIGENCE _UNIT_TEST_ 的前缀来标识单元测试相关代码。
+
+**12.** 【推荐】对于不可测的代码在适当的时机做必要的重构，使代码变得可测，避免为了达到测试要求而书写不规范测试代码。
+
+**13.** 【推荐】在设计评审阶段，开发人员需要和测试人员一起确定单元测试范围，单元测试最好覆盖所有测试用例（UC）。
+
+**14.** 【推荐】单元测试作为一种质量保障手段，在项目提测前完成单元测试，不建议项目发布后补充单元测试用例。
+
+**15.** 【参考】为了更方便地进行单元测试，业务代码应避免以下情况：
+
+- 构造方法中做的事情过多。
+
+- 存在过多的全局变量和静态方法。
+
+- 存在过多的外部依赖。
+
+- 存在过多的条件语句。
+
+**说明：**多层条件语句建议使用卫语句、策略模式、状态模式等方式重构。
+
+**16.** 【参考】不要对单元测试存在如下误解：
+
+- 那是测试同学干的事情。本文是开发手册，凡是本文内容都是与开发同学强相关的。
+
+- 单元测试代码是多余的。系统的整体功能与各单元部件的测试正常与否是强相关的。
+
+- 单元测试代码不需要维护。一年半载后，那么单元测试几乎处于废弃状态。
+
+- 单元测试与线上故障没有辩证关系。好的单元测试能够最大限度地规避线上故障。

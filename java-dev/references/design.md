@@ -1,414 +1,101 @@
 # 设计规约
 
-## 设计原则
-
-### 存储方案和底层数据结构的设计
-- 存储方案和底层数据结构的设计获得评审一致通过，并沉淀成为文档
-- 在需求分析阶段，如果与系统交互的 User 超过一个类型，并且相关的 Use Case 超过 5 个，使用用例图来表达更加清晰的结构化需求
-- 如果某个业务对象的状态超过 3 个，使用状态图来表达并且明确状态变化的各个触发条件
-
-### 系统架构设计
-- 系统架构设计时明确以下目标：
-  - 确定系统边界：确定系统的功能边界和非功能边界
-  - 确定系统内模块之间的关系：模块之间的依赖关系、调用关系
-  - 确定模块之间的接口：接口的定义、接口的实现
-  - 确定模块的实现方案：技术选型、实现方式
-- 需求分析与系统设计在考虑主干功能的同时，需要充分评估异常流程与业务边界
-
-### 类设计原则
-- 类在设计与实现时要符合单一原则
-- 谨慎使用继承的方式来进行扩展，优先使用聚合/组合的方式来实现
-- 系统设计时，注意进行分层设计，上层依赖于下层，禁止下层依赖于上层，禁止循环依赖
-- 系统设计时，共性业务或公共行为抽取出来公共模块、公共配置、公共类、公共方法等，避免出现重复代码或重复配置的情况
-
-## 分层领域模型规约
-
-### 分层架构
-- 应用分层：展现层、应用层、领域层、基础设施层
-- 展现层：负责向用户显示信息和解释用户命令
-- 应用层：定义软件要完成的任务，并且指挥表达领域概念的对象来解决问题
-- 领域层：负责表达业务概念，业务状态信息以及业务规则
-- 基础设施层：为其他层提供通用的技术能力
-
-### 领域模型
-- DO（Data Object）：此对象与数据库表结构一一对应，通过 DAO 层向上传输数据源对象
-- DTO（Data Transfer Object）：数据传输对象，Service 或 Manager 向外传输的对象
-- BO（Business Object）：业务对象，由 Service 层输出的封装业务逻辑的对象
-- AO（Application Object）：应用对象，在 Web 层与 Service 层之间抽象的复用对象模型
-- VO（View Object）：显示层对象，通常是 Web 向模板渲染引擎层传输的对象
-- Query：数据查询对象，各层接收上层的查询请求
-
-### 分层领域模型转换
-```
-展现层 VO <-> 应用层 DTO <-> 领域层 DO
-```
-
-## 设计模式
-
-### 单例模式
-```java
-// 饿汉式单例
-public class Singleton {
-    private static final Singleton INSTANCE = new Singleton();
-
-    private Singleton() {}
-
-    public static Singleton getInstance() {
-        return INSTANCE;
-    }
-}
-
-// 双重检查锁单例
-public class Singleton {
-    private static volatile Singleton instance;
-
-    private Singleton() {}
-
-    public static Singleton getInstance() {
-        if (instance == null) {
-            synchronized (Singleton.class) {
-                if (instance == null) {
-                    instance = new Singleton();
-                }
-            }
-        }
-        return instance;
-    }
-}
-
-// 枚举单例（推荐）
-public enum Singleton {
-    INSTANCE;
-
-    public void doSomething() {
-        // ...
-    }
-}
-```
-
-### 工厂模式
-```java
-// 简单工厂
-public class PaymentFactory {
-    public static Payment createPayment(String type) {
-        switch (type) {
-            case "alipay":
-                return new AlipayPayment();
-            case "wechat":
-                retuchatPayment();
-            default:
-                throw new IllegalArgumentException("Unknown payment type: " + type);
-        }
-    }
-}
-
-// 工厂方法
-public interface PaymentFactory {
-    Payment createPayment();
-}
-
-public class AlipayFactory implements PaymentFactory {
-    @Override
-    public Payment createPayment() {
-        return new AlipayPayment();
-    }
-}
-```
-
-### 策略模式
-```java
-// 策略接口
-public interface DiscountStrategy {
-    BigDecimal calculate(BigDecimal amount);
-}
-
-// 具体策略
-public class VipDiscountStrategy implements DiscountStrategy {
-    @Override
-    public BigDecimal calculate(BigDecimal amount) {
-        return amount.multiply(new BigDecimal("0.9"));
-    }
-}
-
-public class NewUserDiscountStrategy implements DiscountStrategy {
-    @Override
-    public BigDecimal calculate(BigDecimal amount) {
-        return amount.multiply(new BigDecimal("0.8"));
-    }
-}
-
-// 上下文
-public class PriceCalculator {
-    private DiscountStrategy strategy;
-
-    public void setStrategy(DiscountStrategy strategy) {
-        this.strategy = strategy;
-    }
-
-    public BigDecimal calculate(BigDecimal amount) {
-        return strategy.calculate(amount);
-    }
-}
-```
-
-### 模板方法模式
-```java
-public abstract class AbstractOrderProcessor {
-    // 模板方法
-    public final void processOrder(Order order) {
-        validateOrder(order);
-        calculatePrice(order);
-        saveOrder(order);
-        sendNotification(order);
-    }
-
-    protected abstract void validateOrder(Order order);
-
-    protected abstract void calculatePrice(Order order);
-
-    protected void saveOrder(Order order) {
-        // 默认实现
-        orderDao.insert(order);
-    }
-
-    protected void sendNotification(Order order) {
-        // 默认实现
-        notificationService.send(order);
-    }
-}
-
-public class NormalOrderProcessor extends AbstractOrderProcessor {
-    @Override
-    protected void validateOrder(Order order) {
-        // 普通订单验证逻辑
-    }
-
-    @Override
-    protected void calculatePrice(Order order) {
-        // 普通订单价格计算逻辑
-    }
-}
-```
-
-### 责任链模式
-```java
-public abstract class Handler {
-    protected Handler next;
-
-    public void setNext(Handler next) {
-        this.next = next;
-    }
-
-    public abstract void handle(Request request);
-}
-
-public class AuthHandler extends Handler {
-    @Override
-    public void handle(Request request) {
-        // 认证处理
-        if (!request.isAuthenticated()) {
-            throw new UnauthorizedException();
-        }
-        if (next != null) {
-            next.handle(request);
-        }
-    }
-}
-
-public class ValidationHandler extends Handler {
-    @Override
-    public void handle(Request request) {
-        // 参数验证
-        if (!request.isValid()) {
-            throw new ValidationException();
-        }
-        if (next != null) {
-            next.handle(request);
-        }
-    }
-}
-
-// 使用
-Handler authHandler = new AuthHandler();
-Handler validationHandler = new ValidationHandler();
-Handler businessHandler = new BusinessHandler();
-
-authHandler.setNext(validationHandler);
-validationHandler.setNext(businessHandler);
-
-authHandler.handle(request);
-```
-
-### 观察者模式
-```java
-// 事件
-public class OrderCreatedEvent {
-    private Order order;
-
-    public OrderCreatedEvent(Order order) {
-        this.order = order;
-    }
-
-    public Order getOrder() {
-        return order;
-    }
-}
-
-// 监听器
-@Component
-public class OrderCreatedListener {
-    @EventListener
-    public void handleOrderCreated(OrderCreatedEvent event) {
-        Order order = event.getOrder();
-        // 发送通知
-        notificationService.sendOrderNotification(order);
-    }
-}
-
-// 发布事件
-@Service
-public class OrderService {
-    @Autowired
-    private ApplicationEventPublisher eventPublisher;
-
-    public void createOrder(Order order) {
-        orderDao.insert(order);
-        eventPublisher.publishEvent(new OrderCreatedEvent(order));
-    }
-}
-```
-
-## 二方库依赖
-
-### 二方库定义
-- 二方库：公司内部的依赖库，一般指公司内部的其他项目发布的 jar 包
-- 二方库的 groupId 和 artifactId 都要符合规范
-- 线上应用不要依赖 SNAPSHOT 版本（安全包除外）
-- 二方库的新增或升级，保持除功能点之外的其它 jar 包仲裁结果不变
-
-### 依赖管理
-- 二方库里可以定义枚举类型，参数可以使用枚举类型，但是接口返回值不允许使用枚举类型或者包含枚举类型的 POJO 对象
-- 依赖于一个二方库群时，必须定义一个统一的版本变量，避免版本号不一致
-- 禁止在子项目的 pom 依赖中出现相同的 GroupId，相同的 ArtifactId，但是不同的 Version
-- 底层基础技术框架、核心数据管理平台、或近硬件端系统谨慎引入第三方实现
-
-### 版本管理
-```xml
-<properties>
-    <spring.version>5.3.20</spring.version>
-</properties>
-
-<dependencies>
-    <dependency>
-        <groupId>org.springframework</groupId>
-        <artifactId>spring-core</artifactId>
-        <version>${spring.version}</version>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework</groupId>
-        <artifactId>spring-context</artifactId>
-        <version>${spring.version}</version>
-    </dependency>
-</dependencies>
-```
-
-## 服务器规约
-
-### 高并发服务器建议
-- 高并发服务器建议调小 TCP 协议的 time_wait 超时时间
-- 调大服务器所支持的最大文件句柄数（File Descriptor，简写为 fd）
-- 给 JVM 环境参数设置 -XX:+HeapDumpOnOutOfMemoryError 参数，让 JVM 碰到 OOM 场景时输出 dump 信息
-- 在线上生产环境，JVM 的 Xms 和 Xmx 设置一样大小的内存容量，避免在 GC 后调整堆大小带来的压力
-- 服务器内部重定向必须使用 forward；外部重定向地址必须使用 URL Broker 生成，否则因线上采用 HTTPS 协议而导致浏览器提示"不安全"
-
-### JVM 参数配置
-```bash
-# 堆内存设置
--Xms4g -Xmx4g
-
-# 新生代设置
--Xmn2g
-
-# 元空间设置
--XX:MetaspaceSize=256m -XX:MaxMetaspaceSize=512m
-
-# GC 日志
--XX:+PrintGCDetails -XX:+PrintGCDateStamps -Xloggc:/path/to/gc.log
-
-# OOM 时生成 dump
--XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/path/to/dump
-
-# GC 算法选择（G1）
--XX:+UseG1GC -XX:MaxGCPauseMillis=200
-```
-
-## API 设计规约
-
-### RESTful API 设计
-- 使用名词复数形式表示资源：/users、/orders
-- 使用 HTTP 方法表示操作：GET（查询）、POST（创建）、PUT（更新）、DELETE（删除）
-- 使用 HTTP 状态码表示结果：200（成功）、201（创建成功）、400（参数错误）、401（未认证）、403（无权限）、404（不存在）、500（服务器错误）
-- 使用查询参数进行过滤、排序、分页：/users?page=1&size=10&sort=createTime,desc
-- 版本控制：/v1/users、/v2/users
-
-### API 响应格式
-```java
-// 统一响应格式
-public class Result<T> {
-    private Integer code;
-    private String message;
-    private T data;
-
-    public static <T> Result<T> success(T data) {
-        Result<T> result = new Result<>();
-        result.setCode(200);
-        result.setMessage("success");
-        result.setData(data);
-        return result;
-    }
-
-    public static <T> Result<T> error(Integer code, String message) {
-        Result<T> result = new Result<>();
-        result.setCode(code);
-        result.setMessage(message);
-        return result;
-    }
-}
-
-// 分页响应
-public class PageResult<T> {
-    private Long total;
-    private List<T> records;
-    private Integer pageNum;
-    private Integer pageSize;
-}
-```
-
-### API 文档
-- 使用 Swagger/OpenAPI 生成 API 文档
-- 接口必须有清晰的描述和示例
-- 参数必须有类型、是否必填、默认值等说明
-- 响应必须有状态码、数据结构等说明
-
-```java
-@RestController
-@RequestMapping("/api/v1/users")
-@Api(tags = "用户管理")
-public class UserController {
-
-    @GetMapping("/{id}")
-    @ApiOperation("根据ID获取用户")
-    @ApiImplicitParam(name = "id", value = "用户ID", required = true, dataType = "Long")
-    public Result<User> getUser(@PathVariable Long id) {
-        User user = userService.getUserById(id);
-        return Result.success(user);
-    }
-
-    @PostMapping
-    @ApiOperation("创建用户")
-    public Result<User> createUser(@RequestBody @Valid UserCreateRequest request) {
-        User user = userService.createUser(request);
-        return Result.success(user);
-    }
-}
-```
+> 来源：《Java 开发手册》嵩山版 v1.7.0；页码为手册印刷页。
+
+## 设计规约（第 48–50 页）
+
+**1.** 【强制】存储方案和底层数据结构的设计获得评审一致通过，并沉淀成为文档。
+
+**说明：**有缺陷的底层数据结构容易导致系统风险上升，可扩展性下降，重构成本也会因历史数据迁移和系统平滑过渡而陡然增加，所以，存储方案和数据结构需要认真地进行设计和评审，生产环境提交执行后， 需要进行double check。
+
+**正例：**评审内容包括存储介质选型、表结构设计能否满足技术方案、存取性能和存储空间能否满足业务发展、表或字段之间的辩证关系、字段名称、字段类型、索引等；数据结构变更（如在原有表中新增字段） 也需要进行评审通过后上线。
+
+**2.** 【强制】在需求分析阶段，如果与系统交互的User 超过一类并且相关的User Case 超过5 个， 使用用例图来表达更加清晰的结构化需求。
+
+**3.** 【强制】如果某个业务对象的状态超过3 个，使用状态图来表达并且明确状态变化的各个触发条件。
+
+**说明：**状态图的核心是对象状态，首先明确对象有多少种状态，然后明确两两状态之间是否存在直接转换关系，再明确触发状态转换的条件是什么。
+
+**正例：**淘宝订单状态有已下单、待付款、已付款、待发货、已发货、已收货等。比如已下单与已收货这两种状态之间是不可能有直接转换关系的。
+
+**4.** 【强制】如果系统中某个功能的调用链路上的涉及对象超过3 个，使用时序图来表达并且明确各调用环节的输入与输出。
+
+**说明：**时序图反映了一系列对象间的交互与协作关系，清晰立体地反映系统的调用纵深链路。
+
+**5.** 【强制】如果系统中模型类超过5 个，并且存在复杂的依赖关系，使用类图来表达并且明确类之间的关系。
+
+**说明：**类图像建筑领域的施工图，如果搭平房，可能不需要，但如果建造蚂蚁Z 空间大楼，肯定需要详细的施工图。
+
+**6.** 【强制】如果系统中超过2 个对象之间存在协作关系，并且需要表示复杂的处理流程，使用活动图来表示。
+
+**说明：**活动图是流程图的扩展，增加了能够体现协作关系的对象泳道，支持表示并发等。
+
+**7.** 【推荐】系统架构设计时明确以下目标：
+
+- 确定系统边界。确定系统在技术层面上的做与不做。
+
+- 确定系统内模块之间的关系。确定模块之间的依赖关系及模块的宏观输入与输出。
+
+- 确定指导后续设计与演化的原则。使后续的子系统或模块设计在一个既定的框架内和技术方向上继续演化。
+
+- 确定非功能性需求。非功能性需求是指安全性、可用性、可扩展性等。
+
+**8.** 【推荐】需求分析与系统设计在考虑主干功能的同时，需要充分评估异常流程与业务边界。
+
+**反例：**用户在淘宝付款过程中，银行扣款成功，发送给用户扣款成功短信，但是支付宝入款时由于断网演练产生异常，淘宝订单页面依然显示未付款，导致用户投诉。
+
+**9.** 【推荐】类在设计与实现时要符合单一原则。
+
+**说明：**单一原则最易理解却是最难实现的一条规则，随着系统演进，很多时候，忘记了类设计的初衷。
+
+**10.** 【推荐】谨慎使用继承的方式来进行扩展，优先使用聚合/组合的方式来实现。
+
+**说明：**不得已使用继承的话，必须符合里氏代换原则，此原则说父类能够出现的地方子类一定能够出现， 比如，“把钱交出来”，钱的子类美元、欧元、人民币等都可以出现。
+
+**11.** 【推荐】系统设计阶段，根据依赖倒置原则，尽量依赖抽象类与接口，有利于扩展与维护。
+
+**说明：**低层次模块依赖于高层次模块的抽象，方便系统间的解耦。
+
+**12.** 【推荐】系统设计阶段，注意对扩展开放，对修改闭合。
+
+**说明：**极端情况下，交付的代码是不可修改的，同一业务域内的需求变化，通过模块或类的扩展来实现。
+
+**13.** 【推荐】系统设计阶段，共性业务或公共行为抽取出来公共模块、公共配置、公共类、公共方法等，在系统中不出现重复代码的情况，即DRY 原则（Don't Repeat Yourself）。
+
+**说明：**随着代码的重复次数不断增加，维护成本指数级上升。随意复制和粘贴代码，必然会导致代码的重复， 在维护代码时，需要修改所有的副本，容易遗漏。必要时抽取共性方法，或者抽象公共类，甚至是组件化。
+
+**正例：**一个类中有多个public 方法，都需要进行数行相同的参数校验操作，这个时候请抽取： private boolean checkParam(DTO dto) {...}
+
+**14.** 【推荐】避免如下误解：敏捷开发 = 讲故事 + 编码 + 发布。
+
+**说明：**敏捷开发是快速交付迭代可用的系统，省略多余的设计方案，摒弃传统的审批流程，但核心关键点上的必要设计和文档沉淀是需要的。
+
+**反例：**某团队为了业务快速发展，敏捷成了产品经理催进度的借口，系统中均是勉强能运行但像面条一样的代码，可维护性和可扩展性极差，一年之后，不得不进行大规模重构，得不偿失。
+
+**15.** 【参考】设计文档的作用是明确需求、理顺逻辑、后期维护，次要目的用于指导编码。
+
+**说明：**避免为了设计而设计，系统设计文档有助于后期的系统维护和重构，所以设计结果需要进行分类归档保存。
+
+**16.** 【参考】可扩展性的本质是找到系统的变化点，并隔离变化点。
+
+**说明：**世间众多设计模式其实就是一种设计模式即隔离变化点的模式。
+
+**正例：**极致扩展性的标志，就是需求的新增，不会在原有代码交付物上进行任何形式的修改。
+
+**17.** 【参考】设计的本质就是识别和表达系统难点。
+
+**说明：**识别和表达完全是两回事，很多人错误地认为识别到系统难点在哪里，表达只是自然而然的事情， 但是大家在设计评审中经常出现语焉不详，甚至是词不达意的情况。准确地表达系统难点需要具备如下能力： 表达规则和表达工具的熟练性。抽象思维和总结能力的局限性。基础知识体系的完备性。深入浅出的生动表达力。
+
+**18.** 【参考】代码即文档的观点是错误的，清晰的代码只是文档的某个片断，而不是全部。
+
+**说明：**代码的深度调用，模块层面上的依赖关系网，业务场景逻辑，非功能性需求等问题是需要相应的文档来完整地呈现的。
+
+**19.** 【参考】在做无障碍产品设计时，需要考虑到：
+
+- 所有可交互的控件元素必须能被tab 键聚焦，并且焦点顺序需符合自然操作逻辑。
+
+- 用于登录校验和请求拦截的验证码均需提供图形验证以外的其它方式。
+
+- 自定义的控件类型需明确交互方式。
+
+**正例：**用户登录场景中，输入框的按钮都需要考虑tab 键聚焦，符合自然逻辑的操作顺序如下，“输入用户名，输入密码，输入验证码，点击登录”，其中验证码实现语音验证方式。如果有自定义标签实现的控件设置控件类型可使用role 属性。
