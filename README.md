@@ -53,6 +53,23 @@ done
 
 也可以直接描述任务，由客户端按技能描述匹配。若未找到技能，请确认目标目录下可读取对应的 `SKILL.md`，再重启客户端。目录与调用方式见 [Codex 文档](https://developers.openai.com/codex/skills)和 [Claude Code 文档](https://code.claude.com/docs/en/skills)。
 
+## 如何使用 kiro-spec
+
+完整说明见 [`kiro-spec-shared/usage.md`](kiro-spec-shared/usage.md)。在目标项目仓库中新开一轮客户端后调用；正式规格写在项目根目录的 `.codex/specs/<名称>/`。不要单独调用 `kiro-spec-shared`。
+
+|情景|调用示例（Codex）|
+| --- | --- |
+|新建功能规格|`$kiro-spec-new 为导出 CSV 建一份 Requirements-First 规格`|
+|一次生成三份文件|`$kiro-spec-quick 为导出 CSV 一次生成需求、设计和任务`|
+|修 bug|`$kiro-spec-bugfix 修复导出 CSV 时金额丢失精度`|
+|只做计划|`$kiro-spec-plan 计划如何给导出增加进度提示`|
+|按任务实现|`$kiro-spec-run`|
+|分析需求|`$kiro-spec-analyze`|
+|同步任务|`$kiro-spec-sync`|
+|属性测试|`$kiro-spec-correctness`|
+
+Claude Code 将 `$` 换成 `/` 即可。
+
 ## Java 参考资料
 
 `java-dev` 以《Java 开发手册》嵩山版（v1.7.0）为依据，引用时区分【强制】【推荐】【参考】，并注明章节、条号和原书页码。项目补充约定与手册条文分开维护；涉及实体、Controller、Service、Mapper、分页或重构时，先查看项目补充规约，再按需查阅手册。
