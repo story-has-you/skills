@@ -1,3 +1,9 @@
+# 官方 .config.kiro 不记录批准状态。本文件保留 phase 和 approval 作为阶段门元数据。
+# workflow 与官方 workflowType 的对应关系
+# - requirements-first 对应 requirements-first。
+# - design-first-high 和 design-first-low 都对应 design-first，差别在 design.md 的节结构。
+# - quick-spec 用于本套技能路由，官方配置中未见该 workflowType，正文终态与功能规格三件套相同。
+# - bugfix 用于本套技能路由，官方配置使用 workflowType=requirements-first 和 specType=bugfix。
 name: <kebab-case-name>
 title: <标题>
 workflow: requirements-first # requirements-first | design-first-high | design-first-low | quick-spec | bugfix

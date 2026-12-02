@@ -1,16 +1,21 @@
-# 需求：<标题>
+# 需求文档
 
 ## 简介
 
 <用几句话说明要做的功能和背景。>
 
+## 术语表
+
+- **<术语>**：<定义。术语在需求、设计和任务中保持一致。>
+
 ## 需求
 
 ### 需求 1：<标题>
 
-**REQ-1** WHEN <条件> THE SYSTEM SHALL <行为>
+**用户故事：** 作为 <角色>，我想要 <能力>，以便 <收益>
 
 #### 验收标准
 
-- **REQ-1.1** WHEN <条件> THE SYSTEM SHALL <行为>
-- **REQ-1.2** THE SYSTEM SHALL NOT <行为>
+1. WHEN <条件> THE <主语> SHALL <行为>
+2. WHEN <条件> THEN THE <主语> SHALL <行为>
+3. IF <前提> THEN THE <主语> SHALL <行为>

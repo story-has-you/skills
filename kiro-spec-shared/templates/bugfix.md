@@ -1,22 +1,25 @@
-# 缺陷：<标题>
+# 缺陷需求文档
 
-## 当前错误行为
+## 简介
 
-<实际发生了什么，包括可见结果。>
+<用几句话说明缺陷、影响范围和已知线索。>
 
-## 复现步骤
+## 缺陷分析
 
-1. ...
-2. ...
+### 当前行为（缺陷）
 
-## 期望行为
+1.1 WHEN <复现条件> THEN the system <实际错误行为，不加 SHALL>
 
-**REQ-1** WHEN <复现条件> THE SYSTEM SHALL <正确行为>
+1.2 WHEN <...> THEN the system <...>
 
-## 不变行为
+### 期望行为（正确）
 
-**REQ-2** THE SYSTEM SHALL CONTINUE TO <不能被这次修复破坏的行为>
+2.1 WHEN <同一条件> THEN the system SHALL <正确行为>
 
-## 范围
+2.2 WHEN <...> THEN the system SHALL <...>
 
-<这次修复包含什么、明确不包含什么。若根因是一个大功能，不要在本规格里扩张，应另开功能规格。>
+### 不变行为（回归防护）
+
+3.1 WHEN <相关条件> THEN the system SHALL CONTINUE TO <不能被这次修复破坏的行为>
+
+3.2 WHEN <...> THEN the system SHALL CONTINUE TO <...>
