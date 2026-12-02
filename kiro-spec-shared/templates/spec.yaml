@@ -1,0 +1,9 @@
+name: <kebab-case-name>
+title: <标题>
+workflow: requirements-first # requirements-first | design-first-high | design-first-low | quick-spec | bugfix
+phase: requirements # bugfix | requirements | design | tasks | implementing | done
+approval:
+  requirements: draft # 功能规格使用；draft | approved；不用时删去本行
+  bugfix: draft # 仅 Bugfix 使用；draft | approved；不用时删去本行
+  design: absent # absent | draft | approved
+  tasks: absent # absent | draft | approved
