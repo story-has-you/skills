@@ -4,7 +4,16 @@
 
 ## 前提
 
-1. 先按仓库根目录 [README.md](../README.md) 的说明，把技能软链到 `~/.agents/skills`（必须包含 `kiro-spec-shared`，不要单独调用它）。
+1. 在目标项目的仓库根目录安装整套技能，保留 `'kiro-spec-*'` 的引号。
+
+   ```sh
+   pnpx skills add https://github.com/story-has-you/skills --skill 'kiro-spec-*'
+   ```
+
+   `npx skills` 同样可用。项目级安装会把 `kiro-spec-shared` 和 8 个可调用技能放在 `./.agents/skills/` 下的同层目录，供各技能通过 `../kiro-spec-shared/` 读取共享文件。请勿只安装 `.../tree/master/kiro-spec-shared` 或该子目录的本地路径，这样会漏装 8 个可调用技能。请勿单独调用 `kiro-spec-shared`。
+
+   如需安装到 Codex 的 `~/.agents/skills/`，可附加 `-g -a codex`。已克隆本仓库时，也可使用软链接。详见仓库根目录的 [README.md](https://github.com/story-has-you/skills#安装与使用)。
+
 2. 在**目标项目仓库**里新开一轮 Codex 或 Claude Code。Codex 用 `$技能名`，Claude Code 用 `/技能名`。
 3. 正式规格写在当前项目根目录的 `.codex/specs/<名称>/`，不要写到 `.kiro/specs/`。
 

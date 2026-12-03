@@ -17,11 +17,33 @@
 | [`kiro-spec-sync`](kiro-spec-sync/SKILL.md) | 当功能或缺陷规格的需求或设计改动之后，需要同步更新 tasks.md（以及仍须与需求对齐的设计）时使用。 |
 | [`kiro-spec-correctness`](kiro-spec-correctness/SKILL.md) | 当用户要根据规格中的 EARS 需求生成或运行属性测试，核对实现是否符合需求时使用。 |
 
-`kiro-spec-shared` 仅供其他 `kiro-spec-*` 技能引用，安装时必须一并软链，请勿单独调用。
+`kiro-spec-shared` 仅供其他 `kiro-spec-*` 技能引用，安装套件时须一并安装，请勿单独调用。
 
 ## 安装与使用
 
-在 macOS 或 Linux 上，从本仓库根目录运行下面的命令。默认安装到 Codex 的个人技能目录；如果使用 Claude Code，将第一行改为 `skills_dir="$HOME/.claude/skills"`。
+### 用 Skills CLI 安装 kiro-spec 套件
+
+在目标项目的仓库根目录（例如 `resite`）运行：
+
+```sh
+pnpx skills add https://github.com/story-has-you/skills --skill 'kiro-spec-*'
+```
+
+`npx skills` 同样可用。请保留 `'kiro-spec-*'` 的引号，避免 shell 提前展开通配符。项目级安装会将 `kiro-spec-shared` 和 8 个可调用技能放到 `./.agents/skills/` 下的同层目录，供各技能通过 `../kiro-spec-shared/` 读取共享文件。
+
+请从仓库根地址安装整套技能。即使 `kiro-spec-shared` 已有 `SKILL.md`，只用 `.../tree/master/kiro-spec-shared` 或指向该子目录的本地路径也不会装上 8 个可调用技能。只装 kiro-spec 套件时，请保留上述筛选条件。省略 `--skill`，或使用 `--skill '*'`、`--all`，会把 `java-dev` 和 `code-simplifier` 一并装上。
+
+如需装到 Codex 的个人技能目录 `~/.agents/skills/`，附加 `-g -a codex`。
+
+```sh
+pnpx skills add https://github.com/story-has-you/skills --skill 'kiro-spec-*' -g -a codex
+```
+
+安装后，按任务调用 `$kiro-spec-new` 等可调用技能。请勿单独调用 `kiro-spec-shared`。
+
+### 已克隆本仓库时使用软链接
+
+在 macOS 或 Linux 上，从本仓库根目录运行下面的命令。默认安装到 Codex 的个人技能目录。如果使用 Claude Code，将第一行改为 `skills_dir="$HOME/.claude/skills"`。
 
 ```sh
 skills_dir="$HOME/.agents/skills"
@@ -30,12 +52,8 @@ mkdir -p "$skills_dir"
 
 for skill in java-dev code-simplifier kiro-spec-shared kiro-spec-new kiro-spec-quick kiro-spec-bugfix kiro-spec-plan kiro-spec-run kiro-spec-analyze kiro-spec-sync kiro-spec-correctness; do
   target="$skills_dir/$skill"
-  entry=SKILL.md
-  if [ "$skill" = kiro-spec-shared ]; then
-    entry=conventions.md
-  fi
-  if [ ! -f "$repo_dir/$skill/$entry" ]; then
-    printf '找不到所需文件：%s\n' "$repo_dir/$skill/$entry" >&2
+  if [ ! -f "$repo_dir/$skill/SKILL.md" ]; then
+    printf '找不到所需文件：%s\n' "$repo_dir/$skill/SKILL.md" >&2
   elif [ -e "$target" ] || [ -L "$target" ]; then
     printf '已存在，未覆盖：%s\n' "$target"
   else
