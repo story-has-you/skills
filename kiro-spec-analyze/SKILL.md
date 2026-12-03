@@ -9,7 +9,7 @@ description: 当用户要在进入设计之前，交叉检查功能规格的需�
 
 从该相对路径读取 `conventions.md` 和 `ears.md`。
 
-需要确认修改或下一步时，按共用约定使用原生选项。Codex 用 `request_user_input`，Claude Code 用 `AskUserQuestion`。降级续接提示带上规格名称，例如 `$kiro-spec-analyze 继续 <名称>`。
+需要确认修改或下一步时，按共用约定检查当前会话的工具列表，有对应工具就必须调用 Codex 内置的 `request_user_input` 或 Claude Code 内置的 `AskUserQuestion`，由客户端弹出选项卡。改用文字确认时，续接提示带上规格名称，例如 `$kiro-spec-analyze 继续 <名称>`。
 
 1. 只处理功能规格（Requirements-First、Design-First、Quick Spec）。若是 Bugfix，停下说明本技能不适用。用户若要继续缺陷规格，提示用 `$kiro-spec-bugfix` 并带上规格名称。
 2. 读取 `requirements.md`。若没有需求文件，停下并指出缺失的文件。Requirements-First 或 Design-First 可带上规格名称用 `$kiro-spec-new` 继续到需求阶段。若设计已批准且用户只是想审设计，说明本技能检查的是需求，不是设计审阅。

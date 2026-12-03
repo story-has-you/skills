@@ -9,14 +9,14 @@ description: 当用户要为新功能创建规格、按 Requirements-First 或 D
 
 从该相对路径读取 `conventions.md`、`ears.md`，以及 `templates/` 下的对应模板。
 
-需要用户选择或批准时，按共用约定使用原生选项。Codex 用 `request_user_input`，Claude Code 用 `AskUserQuestion`。降级续接提示带上规格名称，例如 `$kiro-spec-new 继续 <名称>`。
+需要用户选择或批准时，按共用约定检查当前会话的工具列表，有对应工具就必须调用 Codex 内置的 `request_user_input` 或 Claude Code 内置的 `AskUserQuestion`，由客户端弹出选项卡。改用文字确认时，续接提示带上规格名称，例如 `$kiro-spec-new 继续 <名称>`。
 
 撰写或大幅修改 `requirements.md` 或 `design.md` 时，涉及具体库、框架、平台 API、配置或示例，按共用约定用可用的 Context7 MCP 查阅对应版本的文档。查不到时说明未核实的信息并继续。
 
 ## 新建
 
 1. 根据用户的功能描述给出 kebab-case 名称和标题。目录已存在则停下询问是否复用或换名。
-2. 用户尚未指定工作流时，用一张选项卡提供 Requirements-First、Design-First High Level、Design-First Low Level 三项，说明各自的产物顺序及两种设计层级的差异。工具不可用时列出三个选项，请用户明确选择。选定后再创建规格。
+2. 用户尚未指定工作流时，调用上述内置工具，由客户端弹出选项卡，提供 Requirements-First、Design-First High Level、Design-First Low Level 三项，说明各自的产物顺序及两种设计层级的差异。仅当当前会话的工具列表中没有对应工具、调用被拒绝或调用失败时，才在回复中列出三个选项，请用户直接回复。选定后再创建规格。
 3. 在项目根目录创建 `.codex/specs/<名称>/` 并写入 `spec.yaml`。Requirements-First 先写 `requirements.md`，包含术语表、用户故事和使用 EARS 的有序验收标准。Design-First 先写 `design.md`，High Level 用七段模板，Low Level 用共用约定中的节顺序。
 4. 把首份文件全文交给用户，再按下节的阶段门确认。Requirements-First 在需求获批后写设计，也可选择批准后先分析需求。Design-First 在首份设计获批后反推需求。
 

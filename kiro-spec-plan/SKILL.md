@@ -9,7 +9,7 @@ description: 当用户要用 Plan mode：先澄清并写出计划，批准后再
 
 从该相对路径读取 `conventions.md`。
 
-计划确认按共用约定使用原生选项。Codex 用 `request_user_input`，Claude Code 用 `AskUserQuestion`。降级时以标题或留档名称指明计划，例如 `$kiro-spec-plan 继续 <计划名称>`。
+计划按共用约定确认。当前会话的工具列表中有对应工具时，必须调用 Codex 内置的 `request_user_input` 或 Claude Code 内置的 `AskUserQuestion`，由客户端弹出选项卡。改用文字确认时，以标题或留档名称指明计划，例如 `$kiro-spec-plan 继续 <计划名称>`。
 
 1. 先提出澄清问题，并只读查看相关代码，不要在计划批准前改文件。技术方案涉及具体库、框架、平台 API、配置或示例时，按共用约定用可用的 Context7 MCP 查阅对应版本的文档。
 2. 写出完整计划交给用户，包含实施步骤和验证方式。计划保留在对话里，正式规格三件套和阶段门元数据由相应规格技能生成。

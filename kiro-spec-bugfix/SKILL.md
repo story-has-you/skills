@@ -9,7 +9,7 @@ description: 当用户要用规格方式修 bug，先写当前错误、期望行
 
 从该相对路径读取 `conventions.md`、`ears.md`，以及 `templates/` 中的 `bugfix.md`、`design-bugfix.md`、`tasks.md` 和 `spec.yaml`。
 
-阶段门按共用约定使用原生选项。Codex 用 `request_user_input`，Claude Code 用 `AskUserQuestion`。降级续接提示带上规格名称，例如 `$kiro-spec-bugfix 继续 <名称>`。
+阶段门按共用约定确认。当前会话的工具列表中有对应工具时，必须调用 Codex 内置的 `request_user_input` 或 Claude Code 内置的 `AskUserQuestion`，由客户端弹出选项卡。改用文字确认时，续接提示带上规格名称，例如 `$kiro-spec-bugfix 继续 <名称>`。
 
 撰写或大幅修改 `bugfix.md` 或 `design.md` 时，涉及具体库、框架、平台 API、配置或示例，按共用约定用可用的 Context7 MCP 查阅对应版本的文档。查不到时说明未核实的信息并继续。
 

@@ -9,7 +9,7 @@ description: 当用户要根据设计中的正确性属性和对应的 EARS 验�
 
 从该相对路径读取 `conventions.md` 和 `ears.md`。
 
-需要确认是否处理失败或继续验证时，按共用约定使用原生选项。Codex 用 `request_user_input`，Claude Code 用 `AskUserQuestion`。降级续接提示带上规格名称，例如 `$kiro-spec-correctness 继续 <名称>`。
+需要确认是否处理失败或继续验证时，按共用约定检查当前会话的工具列表，有对应工具就必须调用 Codex 内置的 `request_user_input` 或 Claude Code 内置的 `AskUserQuestion`，由客户端弹出选项卡。改用文字确认时，续接提示带上规格名称，例如 `$kiro-spec-correctness 继续 <名称>`。
 
 1. 读取 `design.md` 的正确性属性（Design-First Low Level 见「关键函数与形式化说明」），对照 `tasks.md` 中标有属性标题和 `Validates: Requirements N.M` 的条目。
 2. 用 `N.M` 回查 `requirements.md` 中对应的 EARS 验收标准，或 `bugfix.md` 的期望行为与不变行为。对 Bugfix，用 `1.x` 确认缺陷触发条件，用 `2.x` 和 `3.x` 确定修复及回归测试的预期。

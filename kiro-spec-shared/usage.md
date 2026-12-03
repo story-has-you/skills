@@ -40,9 +40,9 @@ Claude Code 将 `$` 换成 `/` 即可，例如 `/kiro-spec-new`。
 $kiro-spec-new 为导出 CSV 建一份 Requirements-First 规格
 ```
 
-若未指定工作流，技能会用客户端选项卡请你一次选定 Requirements-First、Design-First High Level 或 Design-First Low Level。Requirements-First 按需求、设计、任务的顺序写。Design-First 先写设计，再反推可行需求，最后写任务。High Level 与 Low Level 的设计节结构不同，产物均为 `design.md`。见 [设计结构](conventions.md#设计结构)。
+若未指定工作流，技能会按下文的工具调用规则请你一次选定 Requirements-First、Design-First High Level 或 Design-First Low Level。Requirements-First 按需求、设计、任务的顺序写。Design-First 先写设计，再反推可行需求，最后写任务。High Level 与 Low Level 的设计节结构不同，产物均为 `design.md`。见 [设计结构](conventions.md#设计结构)。
 
-每一阶段先交付全文或完整 diff，再弹出选项。选「批准并继续」后，技能先把批准写入 `spec.yaml`，再在同一会话写下一阶段文件。任务获批并记录后，在本会话按 `kiro-spec-run` 的规则实现。
+每一阶段先交付全文或完整 diff，再按下文的工具调用规则确认。选「批准并继续」后，技能先把批准写入 `spec.yaml`，再在同一会话写下一阶段文件。任务获批并记录后，在本会话按 `kiro-spec-run` 的规则实现。
 
 需求确认时可选「批准后先分析」。Requirements-First 在写设计前分析需求，Design-First 在反推需求后、写任务前分析。也可单独调用 `$kiro-spec-analyze 检查 csv-export 的需求`。
 
@@ -62,7 +62,7 @@ $kiro-spec-quick 为导出 CSV 一次生成需求、设计和任务
 $kiro-spec-bugfix 修复导出 CSV 时金额丢失精度
 ```
 
-先写 `bugfix.md`，用 `1.x` 记录复现条件下的当前行为，用 `2.x` 写期望行为（`SHALL`），用 `3.x` 写不变行为（`SHALL CONTINUE TO`）。再按缺陷设计模板写 `design.md`，最后写 `tasks.md`。每一阶段交付后用选项确认，批准记入后在本会话继续，任务获批后按 `kiro-spec-run` 的规则实现。若根因指向大功能，另用 `$kiro-spec-new` 建功能规格。见 [缺陷设计模板](templates/design-bugfix.md)。
+先写 `bugfix.md`，用 `1.x` 记录复现条件下的当前行为，用 `2.x` 写期望行为（`SHALL`），用 `3.x` 写不变行为（`SHALL CONTINUE TO`）。再按缺陷设计模板写 `design.md`，最后写 `tasks.md`。每一阶段交付后按下文的工具调用规则确认，批准记入后在本会话继续，任务获批后按 `kiro-spec-run` 的规则实现。若根因指向大功能，另用 `$kiro-spec-new` 建功能规格。见 [缺陷设计模板](templates/design-bugfix.md)。
 
 ### 只做计划
 
@@ -70,13 +70,13 @@ $kiro-spec-bugfix 修复导出 CSV 时金额丢失精度
 $kiro-spec-plan 计划如何给导出增加进度提示
 ```
 
-先澄清并只读查看代码，交付完整计划后用选项确认。选「批准并实现」后在本会话按计划实施。计划默认留在对话里，需要留档时写到 `.codex/plans/<名称>.md`。适合大约一次可完成的中小改动。
+先澄清并只读查看代码，交付完整计划后按下文的工具调用规则确认。选「批准并实现」后在本会话按计划实施。计划默认留在对话里，需要留档时写到 `.codex/plans/<名称>.md`。适合大约一次可完成的中小改动。
 
 ## 阶段门与执行
 
-除 Quick Spec 的中间阶段外，每写完一份正式文件都要等你明确批准。先看全文或完整 diff，再用 Codex 的 `request_user_input` 或 Claude Code 的 `AskUserQuestion` 作出选择。选「需要修改」后可在对话里或通过客户端提供的自由输入说明意见，修改后会再次交付 diff 并确认。选「先到这里」或结束会话时，规格会停在当前阶段。
+除 Quick Spec 的中间阶段外，每写完一份正式文件都要等你明确批准。技能先交付全文或完整 diff。需要你选择或批准时，只要当前会话的工具列表中有对应工具，技能就必须调用 Codex 内置的 `request_user_input` 或 Claude Code 内置的 `AskUserQuestion`，由客户端弹出自己的选项卡。选「需要修改」后可在对话里或通过客户端提供的自由输入说明意见，修改后会再次交付 diff 并确认。选「先到这里」或结束会话时，规格会停在当前阶段。
 
-当前模式没有选项工具、工具不可用或调用失败时，回复末尾会说明待确认事项，并给出带规格名称的续接调用。例如批准需求后可输入 `$kiro-spec-new 继续 csv-export`，或直接在对话里明确批准 `requirements.md`。只说「继续」且批准对象不明确时，技能会先确认。任务获批后才开始实现。
+仅当当前会话的工具列表中没有对应工具、调用被拒绝或调用失败时，技能才会在回复末尾说明原因，列出待确认事项和可选项，请你直接回复。例如「当前会话没有 Codex 的 `request_user_input`，请直接回复下列选项」。你可以直接在对话里明确批准 `requirements.md`，也可以按提示在批准需求后带上规格名称续接，例如输入 `$kiro-spec-new 继续 csv-export`。只说「继续」且批准对象不明确时，技能会先确认。任务获批后才开始实现。
 
 `$kiro-spec-run` 从 `tasks.md` 的顶级任务序号推导波次，并按序执行该波的子任务。可选的 `*` 条目默认跳过。要一起执行时，可以说 `$kiro-spec-run 实现 csv-export，包含可选任务`。任务失败会先报告，再询问是否修复后继续。若有待验证的属性，实施完成后可选择在本会话运行验证。
 

@@ -9,7 +9,7 @@ description: 当用户要按已批准的 tasks.md 实现规格，并按顶级任
 
 从该相对路径读取 `conventions.md`。
 
-需要用户决定如何继续时，按共用约定使用原生选项。Codex 用 `request_user_input`，Claude Code 用 `AskUserQuestion`。降级续接提示带上规格名称，例如 `$kiro-spec-run 继续 <名称>`。
+需要用户决定如何继续时，按共用约定检查当前会话的工具列表，有对应工具就必须调用 Codex 内置的 `request_user_input` 或 Claude Code 内置的 `AskUserQuestion`，由客户端弹出选项卡。改用文字确认时，续接提示带上规格名称，例如 `$kiro-spec-run 继续 <名称>`。
 
 1. 定位目标规格，读取 `spec.yaml` 和 `tasks.md`。若任务尚未批准，先报告状态，再提供「回规格确认任务」「先到这里」。选回规格时，在本会话按工作流转入 `kiro-spec-new`、`kiro-spec-bugfix` 或 `kiro-spec-quick` 的任务批准流程。任务获批后才按本技能改代码。
 2. 默认每个顶级任务为一波，按顶级任务序号推进。同一顶级任务下按子任务序号执行。带 `*` 的可选任务在用户要求执行时才纳入必做波次。波次由列表层级和序号推导。

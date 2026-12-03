@@ -75,7 +75,7 @@ done
 
 完整说明见 [`kiro-spec-shared/usage.md`](kiro-spec-shared/usage.md)。在目标项目仓库中新开一轮客户端后调用；正式规格写在项目根目录的 `.codex/specs/<名称>/`。不要单独调用 `kiro-spec-shared`。
 
-交付后可在客户端选项卡批准，并在同一会话继续。选项工具不可用时，可按提示带上规格目录名续接，例如批准需求后输入 `$kiro-spec-new 继续 csv-export`。
+交付后需要选择或批准时，只要当前会话的工具列表中有对应工具，技能就必须调用 Codex 内置的 `request_user_input` 或 Claude Code 内置的 `AskUserQuestion`，由客户端弹出自己的选项卡。批准后在同一会话继续。仅当对应工具未列出、调用被拒绝或调用失败时，技能才会在回复里说明原因并列出待确认事项和可选项，例如「当前会话没有 Codex 的 `request_user_input`，请直接回复下列选项」。也可按提示带上规格目录名续接，例如批准需求后输入 `$kiro-spec-new 继续 csv-export`。
 
 |情景|调用示例（Codex）|
 | --- | --- |
