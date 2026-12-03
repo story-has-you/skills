@@ -34,6 +34,8 @@ Plan mode 先澄清并只读查看代码，写出计划，等用户批准后再�
 
 除 Quick Spec 的中间阶段外，每写完或改完一份正式文件，把全文或本次完整 diff 交给用户确认，等待明确批准。只收到「继续」且无法确定是否批准该文件时，先问清。批准后先更新 `spec.yaml` 再推进。直接在对话里收集修改意见，改完后再次确认。
 
+每次向用户交付文件或 diff 并停下时，必须在用户可见的回复末尾用短句说清当前在等什么（例如明确批准哪份文件），以及下一步要调用的 `$技能名` 和用途。调用涉及已有规格时，提示须带上规格的 kebab-case 名称，例如 `$kiro-spec-new 继续 csv-export`、`$kiro-spec-run 实现 csv-export` 或 `$kiro-spec-analyze 检查 csv-export 的需求`。用户只提供规格名称时，仍按「产物位置」的规则在 `.codex/specs/` 下查找。
+
 任务获批后才能开始按规格改代码。Quick Spec 一次写完三份文件后，等用户确认可以开始实现。用户明确要求接着执行时即可进入实现。
 
 部署、修改生产配置和推送到远程均需用户明确要求。
@@ -62,7 +64,7 @@ Design-First 的设计早于需求时，先注明属性对应的行为。在反�
 
 ## 分析、同步与正确性
 
-`kiro-spec-analyze` 交叉检查功能规格的 `requirements.md`。Requirements-First 在进入设计前检查。Design-First 在反推需求后、写任务前检查。发现问题先交给用户确认。
+`kiro-spec-analyze` 交叉检查功能规格的 `requirements.md`。Requirements-First 在进入设计前检查。Design-First 在反推需求后、写任务前检查。Quick Spec 可在三份文件生成后检查，若改动需求，先同步再实现。发现问题先交给用户确认。
 
 需求或设计改动后，使用 `kiro-spec-sync` 同步相关设计和任务中的要求引用及正确性属性，先给出完整 diff，确认后写入。保留仍然适用的已完成任务状态。
 

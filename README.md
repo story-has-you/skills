@@ -12,8 +12,8 @@
 | [`kiro-spec-quick`](kiro-spec-quick/SKILL.md) | 当用户要用 Quick Spec 一次生成需求、设计和任务，中间不设审批门时使用。 |
 | [`kiro-spec-bugfix`](kiro-spec-bugfix/SKILL.md) | 当用户要用规格方式修 bug，先写当前错误、期望行为和不变行为，再出设计和任务时使用。 |
 | [`kiro-spec-plan`](kiro-spec-plan/SKILL.md) | 当用户要用 Plan mode：先澄清并写出计划，批准后再改代码，且不生成正式三份规格文件时使用。适合大约一次可完成的中小改动。 |
-| [`kiro-spec-run`](kiro-spec-run/SKILL.md) | 当用户要按已批准的 tasks.md 实现规格，并按依赖分波执行任务时使用。 |
-| [`kiro-spec-analyze`](kiro-spec-analyze/SKILL.md) | 当用户要在进入设计之前，交叉检查功能规格的需求是否一致、完整、有无歧义时使用。不用于 Bugfix，也不在设计已批准后当作替代审阅。 |
+| [`kiro-spec-run`](kiro-spec-run/SKILL.md) | 当用户要按已批准的 tasks.md 实现规格，并按顶级任务序号分波执行时使用。 |
+| [`kiro-spec-analyze`](kiro-spec-analyze/SKILL.md) | 交叉检查功能规格的需求是否一致、完整、有无歧义，适用时点随工作流而定。不用于 Bugfix 或设计审阅。 |
 | [`kiro-spec-sync`](kiro-spec-sync/SKILL.md) | 当功能或缺陷规格的需求或设计改动之后，需要同步更新 tasks.md（以及仍须与需求对齐的设计）时使用。 |
 | [`kiro-spec-correctness`](kiro-spec-correctness/SKILL.md) | 当用户要根据规格中的 EARS 需求生成或运行属性测试，核对实现是否符合需求时使用。 |
 
@@ -75,16 +75,18 @@ done
 
 完整说明见 [`kiro-spec-shared/usage.md`](kiro-spec-shared/usage.md)。在目标项目仓库中新开一轮客户端后调用；正式规格写在项目根目录的 `.codex/specs/<名称>/`。不要单独调用 `kiro-spec-shared`。
 
+交付停下后，按回复提示明确批准，再带上规格目录名调用下一步。例如批准需求后，发送 `$kiro-spec-new 继续 csv-export`。
+
 |情景|调用示例（Codex）|
 | --- | --- |
 |新建功能规格|`$kiro-spec-new 为导出 CSV 建一份 Requirements-First 规格`|
 |一次生成三份文件|`$kiro-spec-quick 为导出 CSV 一次生成需求、设计和任务`|
 |修 bug|`$kiro-spec-bugfix 修复导出 CSV 时金额丢失精度`|
 |只做计划|`$kiro-spec-plan 计划如何给导出增加进度提示`|
-|按任务实现|`$kiro-spec-run`|
-|分析需求|`$kiro-spec-analyze`|
-|同步任务|`$kiro-spec-sync`|
-|属性测试|`$kiro-spec-correctness`|
+|按任务实现|`$kiro-spec-run 实现 csv-export`|
+|分析需求|`$kiro-spec-analyze 检查 csv-export 的需求`|
+|同步任务|`$kiro-spec-sync 同步 csv-export 的任务`|
+|属性测试|`$kiro-spec-correctness 为 csv-export 运行属性测试`|
 
 Claude Code 将 `$` 换成 `/` 即可。
 
