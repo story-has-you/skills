@@ -9,14 +9,17 @@ description: 当用户要在进入设计之前，交叉检查功能规格的需�
 
 从该相对路径读取 `conventions.md` 和 `ears.md`。
 
+需要确认修改或下一步时，按共用约定使用原生选项。Codex 用 `request_user_input`，Claude Code 用 `AskUserQuestion`。降级续接提示带上规格名称，例如 `$kiro-spec-analyze 继续 <名称>`。
+
 1. 只处理功能规格（Requirements-First、Design-First、Quick Spec）。若是 Bugfix，停下说明本技能不适用。用户若要继续缺陷规格，提示用 `$kiro-spec-bugfix` 并带上规格名称。
 2. 读取 `requirements.md`。若没有需求文件，停下并指出缺失的文件。Requirements-First 或 Design-First 可带上规格名称用 `$kiro-spec-new` 继续到需求阶段。若设计已批准且用户只是想审设计，说明本技能检查的是需求，不是设计审阅。
 3. 检查术语表、用户故事和有序验收标准是否齐全，术语与行为是否一致。检查歧义、缺口、重复、不可验收的句子和 EARS 用法，确认每条标准只描述一个行为。用 `N.M` 定位有问题的验收标准，先给用户问题清单和修改建议。
-4. 用户同意后再改 `requirements.md`，并再次交出 diff 确认。
+4. 交付结论后，有修改建议时提供「按建议修改」「保留需求并继续」「先到这里」。只有适合继续原工作流时才提供继续项。用户同意后再改 `requirements.md`。涉及库、框架、平台 API、配置或示例的大幅改动，按共用约定用可用的 Context7 MCP 查文档。
+5. 先交出修改后的完整 diff，再提供「批准并同步」或「批准并继续规格」，另提供「需要修改」「先到这里」。批准的对象是修改后的需求，按共用约定先写入 `spec.yaml`。若已有任务或相关设计需要同步，在本会话按 `kiro-spec-sync` 的规则继续。无需同步时，按原工作流推进。
 
-交出分析结论或修改后的 diff 时，在回复末尾说明下一步，调用提示带上规格名称。有修改建议时，说明当前等用户同意修改还是确认 diff。若需要同步任务或尚未批准的设计，提示确认 diff 后先用 `$kiro-spec-sync`。无需同步时，按工作流提示确认分析结论或 diff 后怎么继续。
+分析无修改建议且需要用户决定是否推进时，交付结论后提供「继续规格」「先到这里」。选继续时，在本会话按以下规则推进。
 
-- Requirements-First 或 Design-First 用 `$kiro-spec-new` 继续下一阶段。
-- Quick Spec 确认可以开始实现且批准已写入 `spec.yaml` 后用 `$kiro-spec-run`。尚待记录批准时，先用 `$kiro-spec-quick` 处理开始实现前的确认。
+- Requirements-First 或 Design-First 按 `kiro-spec-new` 的规则继续，需求仍待批准时先处理需求批准。
+- Quick Spec 的任务已获有效批准且同步已完成时，可按 `kiro-spec-run` 的规则开始实现。仍待批准时，按 `kiro-spec-quick` 的规则确认能否开始实现。
 
 可以把分析说明写到 `.codex/specs/<名称>/requirements-analysis.md` 备查，但须在用户可见的回复里给出完整结论，不能只写文件不说明。

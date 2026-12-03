@@ -75,7 +75,7 @@ done
 
 完整说明见 [`kiro-spec-shared/usage.md`](kiro-spec-shared/usage.md)。在目标项目仓库中新开一轮客户端后调用；正式规格写在项目根目录的 `.codex/specs/<名称>/`。不要单独调用 `kiro-spec-shared`。
 
-交付停下后，按回复提示明确批准，再带上规格目录名调用下一步。例如批准需求后，发送 `$kiro-spec-new 继续 csv-export`。
+交付后可在客户端选项卡批准，并在同一会话继续。选项工具不可用时，可按提示带上规格目录名续接，例如批准需求后输入 `$kiro-spec-new 继续 csv-export`。
 
 |情景|调用示例（Codex）|
 | --- | --- |
